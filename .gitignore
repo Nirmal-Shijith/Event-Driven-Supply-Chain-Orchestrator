@@ -1,0 +1,16 @@
+.gradle/
+build/
+bin/
+out/
+.idea/
+.vscode/
+AGENTS.md
+*.iml
+*.ipr
+*.iws
+*.log
+.env
+.DS_Store
+Thumbs.db
+*.swp
+

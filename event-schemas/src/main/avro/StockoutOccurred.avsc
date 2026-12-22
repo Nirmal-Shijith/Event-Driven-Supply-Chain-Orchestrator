@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "StockoutOccurred",
+  "namespace": "org.orchestrator.schema.avro",
+  "doc": "Avro wire contract for stockout and backorder events",
+  "fields": [
+    {"name": "eventId", "type": "string"},
+    {"name": "agentId", "type": "string"},
+    {"name": "skuId", "type": "string"},
+    {"name": "region", "type": "string"},
+    {"name": "unfilledQuantity", "type": "double"},
+    {"name": "tick", "type": "long"},
+    {"name": "timestamp", "type": "long"}
+  ]
+}

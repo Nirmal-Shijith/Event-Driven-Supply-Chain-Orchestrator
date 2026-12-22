@@ -1,0 +1,115 @@
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.1.8
+    container_name: redpanda
+    command:
+      - redpanda
+      - start
+      - --smp
+      - "1"
+      - --memory
+      - "750M"
+      - --reserve-memory
+      - "0M"
+      - --overprovisioned
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+      - --pandaproxy-addr
+      - 0.0.0.0:8082
+      - --advertise-pandaproxy-addr
+      - localhost:8082
+      - --schema-registry-addr
+      - 0.0.0.0:8081
+    ports:
+      - "9092:9092"
+      - "8081:8081"
+      - "9644:9644"
+    mem_limit: 800m
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true' || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  redpanda-init:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.1.8
+    container_name: redpanda-init
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        echo "Creating partitioned Kafka topics & DLQ topics in Redpanda..."
+        rpk topic create demand.events demand.events.dlq orders.placed orders.placed.dlq shipments.dispatched shipments.dispatched.dlq inventory.adjustments inventory.adjustments.dlq --brokers redpanda:29092 -p 4 -r 1
+        echo "Listing created topics:"
+        rpk topic list --brokers redpanda:29092
+        echo "Redpanda initialization complete."
+    mem_limit: 100m
+    restart: "no"
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    mem_limit: 300m
+    depends_on:
+      - redpanda
+
+  console:
+    image: docker.redpanda.com/redpandadata/console:v2.5.2
+    container_name: redpanda-console
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      - KAFKA_BROKERS=redpanda:29092
+      - KAFKA_SCHEMAREGISTRY_ENABLED=true
+      - KAFKA_SCHEMAREGISTRY_URLS=http://redpanda:8081
+    ports:
+      - "8082:8080"
+    mem_limit: 150m
+
+  timescaledb:
+    image: timescale/timescaledb-ha:pg16
+    container_name: timescaledb
+    environment:
+      - POSTGRES_DB=supplychain
+      - POSTGRES_USER=orchestrator
+      - POSTGRES_PASSWORD=orchestrator
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./infra/timescaledb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    mem_limit: 250m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orchestrator -d supplychain"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  grafana:
+    image: grafana/grafana:10.4.1
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    mem_limit: 250m
+    depends_on:
+      - prometheus

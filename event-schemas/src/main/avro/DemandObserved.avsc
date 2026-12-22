@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "DemandObserved",
+  "namespace": "org.orchestrator.schema.avro",
+  "doc": "Avro wire contract for demand observed at retail echelon",
+  "fields": [
+    {"name": "eventId", "type": "string"},
+    {"name": "agentId", "type": "string"},
+    {"name": "skuId", "type": "string"},
+    {"name": "region", "type": "string"},
+    {"name": "quantity", "type": "double"},
+    {"name": "tick", "type": "long"},
+    {"name": "timestamp", "type": "long"}
+  ]
+}

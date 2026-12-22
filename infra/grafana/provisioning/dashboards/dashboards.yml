@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: 'supply-chain-dashboards'
+    orgId: 1
+    folder: 'Supply Chain Telemetry'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 5
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

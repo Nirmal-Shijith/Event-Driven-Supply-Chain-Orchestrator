@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-verify:
+    name: Java 21 Multi-Agent Build & Verification Gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Adoptium JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Grant Execute Permission to Gradlew
+        run: chmod +x gradlew
+
+      - name: Run Multi-Module Verification Gates with Pinned Thread Detection
+        run: ./gradlew test -Djdk.tracePinnedThreads=short --no-daemon
+
+      - name: Execute Portfolio Benchmark Reporter (60s simulation)
+        run: ./gradlew :orchestrator-service:runBenchmark --no-daemon -Dbenchmark.duration.sec=15

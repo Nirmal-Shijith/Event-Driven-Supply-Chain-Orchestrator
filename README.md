@@ -1,6 +1,6 @@
 # Autonomous Supply Chain Orchestrator
 
-**Preventing retail-to-factory panic ordering in real time — built with 5,000 concurrent Java 21 Virtual Thread agents.**
+**Preventing retail-to-factory panic ordering in real time - built with 5,000 concurrent Java 21 Virtual Thread agents.**
 
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Gradle](https://img.shields.io/badge/Gradle-8.10-blue?logo=gradle)
@@ -12,9 +12,9 @@ An event-driven simulation platform that demonstrates how modern control theory 
 
 ---
 
-## Why This Matters: The Bullwhip Effect
+## The Bullwhip Effect
 
-Imagine customer demand at a store doubles overnight — from 100 units to 200.
+Imagine customer demand at a store doubles overnight - from 100 units to 200.
 
 A naive store reorders aggressively. The wholesaler sees a massive spike and panics even harder. By the time the signal reaches the factory, a modest retail surge has turned into a chaotic production spike, followed by costly overstock and empty shelves. This amplification is known as the **Bullwhip Effect**.
 
@@ -26,7 +26,7 @@ A naive store reorders aggressively. The wholesaler sees a massive spike and pan
 
 Verified across automated tests, historical event replay, and a **5,000-agent** concurrency benchmark (1,250 independent 4-stage supply chains running simultaneously):
 
-| Highlight | Result | Why It Matters |
+| Highlight | Result | How This Matters |
 | :--- | :--- | :--- |
 | **Factory Order Volatility** | **-99.9%** reduction in historical replay (`588.1` → `0.38` BWR) | Turns violent panic ordering into smooth, predictable production |
 | **Customer Fill Rate** | **99.8%** vs. `84.2%` baseline (+15.6%) | Keeps shelves stocked even during shocks and transit delays |

@@ -32,7 +32,7 @@ public class VirtualThreadScaleTest {
             LEAD_TIME,
             0.1,  // alpha
             40.0, // T_i
-            2.0   // T_w
+            8.0   // T_w
         );
 
         try (SimulationEngine engine = new SimulationEngine(TICK_DURATION_MS)) {

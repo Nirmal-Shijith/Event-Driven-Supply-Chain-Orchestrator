@@ -5,6 +5,7 @@ out/
 .idea/
 .vscode/
 AGENTS.md
+logs/
 *.iml
 *.ipr
 *.iws
